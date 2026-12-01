@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy 5 Years ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #f4a6b4;
+    --pink-deep: #e8707f;
+    --pink-light: #fbd3da;
+    --cream: #fff4ec;
+    --ink: #2a1a20;
+    --heart: #ee3b3b;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Pixelify Sans", "Courier New", monospace;
+    color: var(--ink);
+    background: radial-gradient(circle at 20% 15%, #f9c9d3 0, transparent 55%),
+                linear-gradient(135deg, #f8cdd6, var(--cream));
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .float-heart {
+    position: fixed; bottom: -30px; color: var(--pink-deep);
+    pointer-events: none; opacity: .7; z-index: 0;
+    animation: rise linear forwards;
+  }
+  @keyframes rise {
+    to { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+  }
+
+  .win {
+    position: relative; z-index: 1;
+    width: min(340px, 90vw);
+    background: var(--pink-light);
+    border: 3px solid var(--pink-deep);
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(232,112,127,.35), 4px 4px 0 var(--pink-deep);
+    overflow: hidden;
+  }
+  .titlebar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px; font-size: 14px; letter-spacing: 1px;
+    background: var(--pink); border-bottom: 3px solid var(--pink-deep);
+  }
+  .controls { display: flex; gap: 5px; }
+  .controls span {
+    width: 14px; height: 14px; border: 2px solid var(--ink);
+    background: var(--cream); display: block;
+  }
+  .hearts-row {
+    text-align: center; padding: 4px 0; font-size: 14px; letter-spacing: 8px;
+    color: var(--heart); background: var(--pink-light);
+    border-bottom: 3px solid var(--pink-deep);
+  }
+  .body {
+    position: relative; min-height: 380px; padding: 22px 18px 24px;
+    text-align: center;
+    background-color: #f7b2bf;
+    background-image:
+      linear-gradient(90deg, rgba(255,255,255,.38) 50%, transparent 50%),
+      linear-gradient(rgba(255,255,255,.38) 50%, transparent 50%);
+    background-size: 26px 26px;
+  }
+  .msg { font-size: 19px; line-height: 1.35; margin: 0 0 18px; font-weight: 600; min-height: 52px; }
+
+  .cat { width: 150px; height: auto; display: block; margin: 0 auto 18px;
+         image-rendering: pixelated; animation: bob 1.6s steps(2) infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+
+  .btn {
+    font-family: inherit; font-size: 18px; font-weight: 600; color: var(--ink);
+    background: var(--cream); border: 3px solid var(--pink-deep);
+    border-radius: 6px; padding: 8px 26px; cursor: pointer;
+    box-shadow: 0 4px 0 var(--pink-deep);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pink-deep); }
+  .btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+  #yes { box-shadow: 0 4px 0 var(--pink-deep), 0 0 18px rgba(255,255,255,.9); }
+  #no {
+    position: absolute; right: 14px; top: 150px;
+    padding: 4px 12px; font-size: 14px;
+    transition: left .25s, top .25s, right .25s;
+  }
+
+  .burst {
+    position: fixed; z-index: 5; pointer-events: none; font-size: 22px;
+    animation: pop 1.4s ease-out forwards;
+  }
+  @keyframes pop {
+    from { transform: translate(0,0) scale(.6); opacity: 1; }
+    to   { transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(40deg); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cat, .float-heart, .burst { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="win">
+  <div class="titlebar">
+    <span>LOVE</span>
+    <div class="controls"><span></span><span></span><span></span></div>
+  </div>
+  <div class="hearts-row">♥ ▪ ♥ ▪ ♥</div>
+
+  <div class="body" id="body">
+    <p class="msg" id="msg"></p>
+    <svg class="cat" id="cat" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-label="Pixel cat holding a heart"></svg>
+    <button class="btn" id="yes">YES</button>
+    <button class="btn" id="no">NO</button>
+  </div>
+</div>
+
+<script>
+  // ===== CUSTOMIZE =====
+  const question   = "Do you miss me wanie?♡\n";
+  const yesMessage = "Yipieee! I love you ♡\nAmissutoooo!";
+  // =====================
+
+  const msg = document.getElementById("msg");
+  msg.innerText = question;
+
+  // ---- pixel cat: k = black, w = white, r = red heart ----
+  const art = [
+    "..kk........kk..",
+    "..kkk......kkk..",
+    "..kkkkkkkkkkkk..",
+    ".kkkkkkkkkkkkkk.",
+    ".kkwwwkkkkwwwkk.",
+    ".kkwkkkkkkwkkkk.",
+    ".kkkkkkkkkkkkkk.",
+    ".kkkkrrkkrrkkkk.",
+    ".kkkkrrrrrrkkkk.",
+    "..kkkkrrrrkkkk..",
+    "..kkkkkrrkkkkk..",
+    "...kkkkkkkkkk..."
+  ];
+  const colors = { k: "#14090d", w: "#ffffff", r: "#ee3b3b" };
+  let rects = "";
+  art.forEach((row, y) => [...row].forEach((c, x) => {
+    if (colors[c]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[c]}"/>`;
+  }));
+  document.getElementById("cat").innerHTML = rects;
+
+  // ---- floating background hearts ----
+  function floatHeart() {
+    const h = document.createElement("div");
+    h.className = "float-heart";
+    h.textContent = "♥";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 10 + Math.random() * 18 + "px";
+    h.style.animationDuration = 6 + Math.random() * 6 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 12500);
+  }
+  setInterval(floatHeart, 700);
+  for (let i = 0; i < 8; i++) setTimeout(floatHeart, i * 150);
+
+  // ---- NO button runs away ----
+  const body = document.getElementById("body");
+  const no = document.getElementById("no");
+  function dodge() {
+    const b = body.getBoundingClientRect();
+    const maxX = b.width - no.offsetWidth - 10;
+    const maxY = b.height - no.offsetHeight - 10;
+    no.style.right = "auto";
+    no.style.left = 10 + Math.random() * maxX + "px";
+    no.style.top  = 10 + Math.random() * maxY + "px";
+  }
+  ["pointerenter", "touchstart", "click"].forEach(ev =>
+    no.addEventListener(ev, e => { e.preventDefault(); dodge(); }, { passive: false })
+  );
+
+  document.getElementById("yes").addEventListener("click", () => {
+    msg.innerText = yesMessage;
+    no.style.display = "none";
+    const r = document.getElementById("yes").getBoundingClientRect();
+    for (let i = 0; i < 40; i++) {
+      const s = document.createElement("div");
+      s.className = "burst";
+      s.textContent = ["♥", "♡", "✦"][i % 3];
+      s.style.color = ["#ee3b3b", "#e8707f", "#ff8fa3"][i % 3];
+      s.style.left = r.left + r.width / 2 + "px";
+      s.style.top = r.top + r.height / 2 + "px";
+      s.style.setProperty("--dx", (Math.random() - .5) * 420 + "px");
+      s.style.setProperty("--dy", (Math.random() - .8) * 420 + "px");
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1500);
+    }
+  });
+</script>
+</body>
+</html>
